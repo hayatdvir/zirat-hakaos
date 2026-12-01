@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>השכובה של רוזי | סקובה נגד המחשב</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap');
+
+  :root{
+    --felt: #0b5d3f;
+    --felt-dark: #073d29;
+    --gold: #d9b35b;
+    --gold-bright: #f3d98a;
+    --wood: #3a2a1d;
+    --wood-light: #5a4330;
+    --cream: #f4ecdc;
+    --ink: #241a12;
+    --red: #b8314f;
+    --win-green: #8fe3a6;
+    --win-red: #e38f8f;
+  }
+
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .hidden{ display:none !important; }
+
+  html,body{
+    margin:0;
+    height:100%;
+    font-family:'Rubik', sans-serif;
+    color: var(--cream);
+    overflow: hidden;
+  }
+
+  body{
+    background:
+      radial-gradient(ellipse at 50% 0%, var(--felt) 0%, var(--felt-dark) 70%, #04281a 100%);
+    min-height:100vh;
+    position:relative;
+  }
+
+  h1,h2{ font-family:'Frank Ruhl Libre', serif; margin:0; }
+
+  .screen{
+    position:fixed;
+    inset:0;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+  }
+  .screen.active{ display:flex; }
+
+  /* ===== home screen ===== */
+  #home-screen{ text-align:center; padding:4vh 6vw; gap:1.4rem; }
+
+  .home-card-deco{
+    font-size: 2.6rem;
+    letter-spacing: 0.5rem;
+    opacity:0.85;
+    margin-bottom: -0.4rem;
+  }
+
+  .credit-line{
+    font-size: 0.75rem;
+    opacity: 0.45;
+    font-weight: 300;
+    margin: 1rem 0 0;
+  }
+
+  #home-screen h1{
+    font-size: clamp(2.6rem, 9vw, 4.6rem);
+    color: var(--gold-bright);
+    text-shadow: 0 3px 14px rgba(0,0,0,0.45);
+    margin-bottom: 0.4rem;
+  }
+
+  .rounds-title{
+    font-size: clamp(1.3rem, 3.5vw, 1.7rem);
+    color: var(--gold-bright);
+    font-weight: 500;
+    margin-bottom: 1.6rem;
+  }
+
+  .tagline{
+    font-weight:300;
+    opacity:0.85;
+    margin: 0 0 1.2rem;
+    font-size: clamp(0.95rem, 2vw, 1.15rem);
+  }
+
+  .rounds-picker{
+    display:flex;
+    flex-wrap:wrap;
+    gap:0.7rem;
+    justify-content:center;
+    max-width: 520px;
+  }
+
+  .round-btn{
+    background: rgba(0,0,0,0.25);
+    border: 2px solid rgba(217,179,91,0.4);
+    color: var(--cream);
+    padding: 0.7rem 1.3rem;
+    border-radius: 12px;
+    font-family:'Rubik', sans-serif;
+    font-size: 0.95rem;
+    cursor:pointer;
+    transition: all 0.2s ease;
+  }
+  .round-btn:hover{ border-color: var(--gold-bright); }
+  .round-btn.selected{
+    background: var(--gold);
+    color: var(--ink);
+    border-color: var(--gold-bright);
+    font-weight:500;
+  }
+
+  .primary-btn{
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color: var(--ink);
+    border:none;
+    padding: 1rem 2.6rem;
+    border-radius: 50px;
+    font-family:'Rubik', sans-serif;
+    font-size: 1.15rem;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.5) inset, 0 6px 18px rgba(0,0,0,0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    margin-top: 0.8rem;
+  }
+  .primary-btn:hover{ transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255,255,255,0.5) inset, 0 8px 22px rgba(0,0,0,0.45); }
+  .primary-btn:active{ transform: translateY(0); box-shadow: 0 1px 0 rgba(255,255,255,0.3) inset, 0 3px 10px rgba(0,0,0,0.4); }
+  .primary-btn.small{ padding: 0.6rem 1.6rem; font-size: 0.95rem; margin-top:0; }
+
+  .secondary-btn{
+    background: transparent;
+    border: 2px solid rgba(244,236,220,0.45);
+    color: var(--cream);
+    padding: 0.55rem 1.4rem;
+    border-radius: 50px;
+    font-family:'Rubik', sans-serif;
+    font-size: 0.9rem;
+    cursor:pointer;
+    margin-top:0;
+  }
+  .secondary-btn:hover{ border-color: var(--gold-bright); color: var(--gold-bright); }
+
+  .rules-note{
+    max-width: 480px;
+    font-size: 0.95rem;
+    opacity: 0.9;
+    line-height:1.7;
+    margin: 0.4rem 0 1.6rem;
+    text-align: right;
+    list-style: none;
+    padding: 0;
+  }
+  .rules-note li{
+    position: relative;
+    padding-inline-end: 1.2rem;
+    margin-bottom: 0.5rem;
+  }
+  .rules-note li::before{
+    content: '♦';
+    position: absolute;
+    inset-inline-end: 0;
+    color: var(--gold);
+  }
+
+  /* ===== home button (always visible once a match starts) ===== */
+  .home-fab{
+    position:fixed;
+    top:14px; right:16px;
+    z-index:60;
+    background: rgba(0,0,0,0.35);
+    border:1px solid rgba(217,179,91,0.5);
+    color: var(--gold-bright);
+    padding:0.45rem 1.1rem;
+    border-radius:20px;
+    font-family:'Rubik', sans-serif;
+    font-size:0.8rem;
+    cursor:pointer;
+  }
+  .home-fab:hover{ background: rgba(0,0,0,0.55); }
+  .home-fab.hidden{ display:none; }
+
+  /* ===== game screen ===== */
+  #game-screen{ width:100%; height:100%; justify-content:space-between; padding: 1.2vh 2vw 1.6vh; gap: 0.6vh; }
+
+  .topbar{
+    width:100%;
+    max-width: 900px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background: linear-gradient(180deg, rgba(0,0,0,0.3), rgba(0,0,0,0.18));
+    border: 1px solid rgba(217,179,91,0.35);
+    border-radius: 14px;
+    padding: 0.6rem 1.4rem;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+  }
+
+  .score-box{ display:flex; flex-direction:column; align-items:center; min-width: 60px; }
+  .score-box .label{ font-size:0.75rem; opacity:0.75; }
+  .score-box .score{ font-size:1.6rem; font-weight:700; color: var(--gold-bright); font-family:'Frank Ruhl Libre',serif; }
+
+  .hand-indicator{ font-size:0.85rem; opacity:0.85; text-align:center; }
+  #turn-indicator{ display:block; font-size:0.75rem; margin-top:0.2rem; color: var(--gold-bright); min-height: 1em; }
+
+  .last-cards-banner{
+    background: rgba(217,179,91,0.18);
+    border:1px solid rgba(217,179,91,0.55);
+    color: var(--gold-bright);
+    font-size:0.78rem;
+    padding:0.3rem 1rem;
+    border-radius: 20px;
+    margin-top: 0.2vh;
+  }
+  .last-cards-banner.hidden{ display:none; }
+
+  .ai-area, .player-area{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 1.2rem;
+  }
+
+  .ai-hand, .player-hand{
+    display:flex;
+    gap: -0.6rem;
+    justify-content:center;
+    min-height: 118px;
+    flex-wrap:nowrap;
+  }
+
+  .pile{
+    position:relative;
+    width:58px; height:80px;
+    border-radius:7px;
+    border: 2px dashed rgba(217,179,91,0.4);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1rem;
+    font-weight:600;
+    color: var(--gold-bright);
+    background: rgba(0,0,0,0.15);
+    flex-shrink:0;
+  }
+
+  .mid-area{
+    flex:1;
+    width:100%;
+    max-width: 920px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 1.6rem;
+    position:relative;
+    min-height: 0;
+  }
+
+  .deck-pile{
+    width:80px; height:114px;
+    border-radius:9px;
+    background: repeating-linear-gradient(45deg, var(--wood), var(--wood) 6px, var(--wood-light) 6px, var(--wood-light) 12px);
+    border: 2px solid var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700;
+    font-size:1.1rem;
+    color: var(--gold-bright);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4), 2px 2px 0 var(--wood), 4px 4px 0 var(--wood);
+    flex-shrink:0;
+  }
+
+  .table{
+    flex:1;
+    min-height: 140px;
+    display:flex;
+    flex-wrap:wrap;
+    align-content:center;
+    justify-content:center;
+    gap: 0.6rem;
+    padding: 0.9rem;
+    border-radius: 18px;
+    background:
+      radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.18) 75%),
+      repeating-linear-gradient(135deg, rgba(0,0,0,0.05) 0px, rgba(0,0,0,0.05) 2px, transparent 2px, transparent 14px);
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(217,179,91,0.2);
+  }
+
+  .scopa-banner{
+    position:absolute;
+    top:50%; left:50%;
+    transform: translate(-50%,-50%) scale(0.7);
+    font-family:'Frank Ruhl Libre',serif;
+    font-size: clamp(1.5rem, 6vw, 2.4rem);
+    color: var(--gold-bright);
+    text-shadow: 0 2px 12px rgba(0,0,0,0.7);
+    opacity:0;
+    pointer-events:none;
+    z-index: 25;
+    white-space:nowrap;
+  }
+  .scopa-banner.show{ animation: scopaPop 1.15s ease forwards; }
+  @keyframes scopaPop{
+    0%{ opacity:0; transform:translate(-50%,-50%) scale(0.7); }
+    18%{ opacity:1; transform:translate(-50%,-50%) scale(1.08); }
+    32%{ transform:translate(-50%,-50%) scale(1); }
+    78%{ opacity:1; }
+    100%{ opacity:0; transform:translate(-50%,-50%) scale(1.02); }
+  }
+
+  .card{
+    width: 76px;
+    height: 110px;
+    border-radius: 9px;
+    background: linear-gradient(165deg, #fffaf0, var(--cream) 55%);
+    color: var(--ink);
+    position:relative;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.6) inset, 0 4px 10px rgba(0,0,0,0.4);
+    display:flex;
+    flex-shrink:0;
+    cursor:default;
+    user-select:none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, outline 0.15s ease;
+  }
+  .card.red{ color: var(--red); }
+  .card.face-down{
+    background: repeating-linear-gradient(45deg, var(--wood), var(--wood) 6px, var(--wood-light) 6px, var(--wood-light) 12px);
+    border: 1.5px solid var(--gold);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  }
+
+  .card .pip{ position:absolute; font-weight:700; line-height:1; }
+  .card .pip.top{ top:7px; right:8px; font-size:1.1rem; }
+  .card .pip.bottom{ bottom:7px; left:8px; font-size:1.1rem; transform: rotate(180deg); }
+  .card .pip.center{ inset:0; display:flex; align-items:center; justify-content:center; font-size:2.3rem; opacity:0.92; }
+
+  .player-hand .card{
+    cursor:pointer;
+    margin-inline-start: -22px;
+  }
+  .player-hand .card:first-child{ margin-inline-start:0; }
+  .player-hand .card:hover{ transform: translateY(-14px); box-shadow: 0 10px 20px rgba(0,0,0,0.5); z-index:5; }
+
+  .player-hand .card.disabled{
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .player-hand .card.disabled:hover{ transform:none; }
+
+  .player-hand .card.selected{ outline: 3px solid var(--gold-bright); transform: translateY(-14px); }
+
+  .ai-hand .card{ margin-inline-start: -42px; }
+  .ai-hand .card:first-child{ margin-inline-start:0; }
+
+  .table .card.selectable{ outline: 3px solid var(--gold-bright); cursor:pointer; }
+  .table .card.selected{ outline: 3px solid var(--win-green); transform: translateY(-10px); }
+  .table .card.candidate-dim{ opacity:0.5; }
+
+  @keyframes shakeCard{
+    0%,100%{ transform: translateX(0); }
+    20%{ transform: translateX(-7px); }
+    40%{ transform: translateX(7px); }
+    60%{ transform: translateX(-5px); }
+    80%{ transform: translateX(5px); }
+  }
+  .card.shake{ animation: shakeCard 0.32s ease; }
+
+  #fx-layer{
+    position:fixed; inset:0;
+    pointer-events:none;
+    z-index:45;
+  }
+  .fx-card{ pointer-events:none; }
+
+  @keyframes pileBump{ 0%{ transform:scale(1); } 45%{ transform:scale(1.28); } 100%{ transform:scale(1); } }
+  .pile.bump{ animation: pileBump 0.38s ease; }
+
+  .message-bar{
+    min-height: 1.6em;
+    font-size: 0.95rem;
+    color: var(--gold-bright);
+    text-align:center;
+  }
+
+  .action-buttons{
+    display:flex;
+    gap:0.6rem;
+    justify-content:center;
+    align-items:center;
+  }
+  .action-buttons.hidden{ display:none; }
+  .action-buttons button:disabled{ opacity:0.5; cursor:not-allowed; }
+
+  /* ===== overlays ===== */
+  .overlay{
+    position:fixed; inset:0;
+    background: rgba(0,0,0,0.6);
+    display:flex; align-items:center; justify-content:center;
+    z-index: 50;
+    padding: 2vh 3vw;
+  }
+  .overlay.hidden{ display:none; }
+
+  .overlay-card{
+    background: linear-gradient(180deg, #0f3d2a, #072318);
+    border: 2px solid var(--gold);
+    border-radius: 18px;
+    padding: 1.8rem 2.2rem;
+    text-align:center;
+    max-width: 440px;
+    width: 92vw;
+    max-height: 88vh;
+    overflow-y:auto;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.5);
+  }
+
+  .overlay-card h2{ color: var(--gold-bright); font-size:1.5rem; margin-bottom: 1rem; }
+
+  .data-table{ width:100%; }
+  .data-row{
+    display:grid;
+    grid-template-columns: 1fr 1fr 1.6fr;
+    gap:0.2rem;
+    font-size:0.82rem;
+    padding:0.45rem 0.2rem;
+    border-bottom: 1px solid rgba(217,179,91,0.2);
+    text-align:center;
+  }
+  .data-row span{ border-inline-start: 1px solid rgba(217,179,91,0.15); padding-inline-start:0.3rem; }
+  .data-row span:first-child{ border-inline-start:none; padding-inline-start:0; }
+  .data-row.header-row{ font-weight:700; color: var(--gold-bright); border-bottom: 2px solid rgba(217,179,91,0.45); }
+  .data-row.total-row{ font-weight:700; border-top: 2px solid rgba(217,179,91,0.45); margin-top:0.3rem; color: var(--gold-bright); }
+
+  #scoreboard-history{ max-height: 42vh; overflow-y:auto; margin-bottom: 0.8rem; }
+
+  .verdict{ font-size:1.3rem; font-weight:700; text-align:center; margin-bottom:0.8rem; color: var(--gold-bright); }
+  .verdict.win{ color: var(--win-green); }
+  .verdict.lose{ color: var(--win-red); }
+  .confirm-note{ font-size:0.85rem; opacity:0.75; margin:0 0 1rem; }
+
+  @media (max-width: 560px){
+    .card{ width:58px; height:84px; }
+    .card .pip.top, .card .pip.bottom{ font-size:0.8rem; top:5px; right:6px; }
+    .card .pip.bottom{ bottom:5px; left:6px; }
+    .card .pip.center{ font-size:1.55rem; }
+    .deck-pile{ width:62px; height:90px; font-size:0.9rem; }
+    .pile{ width:50px; height:70px; font-size:0.85rem; }
+    #game-screen{ padding-top: 2.6rem; }
+    .topbar{ padding:0.5rem 0.9rem; }
+    .score-box .score{ font-size:1.25rem; }
+    .score-box .label{ font-size:0.65rem; }
+    .hand-indicator{ font-size:0.72rem; }
+    .mid-area{ gap:0.7rem; }
+    .ai-area, .player-area{ gap:0.6rem; }
+    .player-hand .card{ margin-inline-start:-18px; }
+    .ai-hand .card{ margin-inline-start:-34px; }
+    .overlay-card{ padding:1.3rem 1.1rem; }
+    .overlay-card h2{ font-size:1.2rem; }
+    .data-row{ font-size:0.68rem; padding:0.35rem 0.1rem; }
+    .verdict{ font-size:1.05rem; }
+    .primary-btn{ padding:0.8rem 1.8rem; font-size:1rem; }
+    .secondary-btn{ padding:0.45rem 1.1rem; font-size:0.8rem; }
+    .home-fab{ padding:0.35rem 0.8rem; font-size:0.7rem; top:10px; right:10px; }
+    .rules-note{ font-size:0.82rem; }
+  }
+
+  @media (max-width: 380px){
+    .card{ width:50px; height:72px; }
+    .card .pip.top, .card .pip.bottom{ font-size:0.68rem; }
+    .card .pip.center{ font-size:1.3rem; }
+    .deck-pile{ width:54px; height:78px; font-size:0.78rem; }
+    .pile{ width:44px; height:62px; font-size:0.75rem; }
+    .player-hand .card{ margin-inline-start:-15px; }
+    .ai-hand .card{ margin-inline-start:-28px; }
+    .rounds-picker{ gap:0.4rem; }
+    .round-btn{ padding:0.55rem 0.9rem; font-size:0.82rem; }
+  }
+</style>
+</head>
+<body>
+
+  <button class="home-fab hidden" id="home-fab">&#8962; בית</button>
+  <div id="fx-layer"></div>
+
+  <!-- ===== HOME SCREEN (title) ===== -->
+  <div id="home-screen" class="screen active">
+    <div class="home-card-deco">♠ ♥ ♦ ♣</div>
+    <p class="credit-line">מהיוצר המלחין והמפיק דביר</p>
+    <h1>השכובה של רוזי!!!</h1>
+    <p class="tagline">סקובה קלאסית — אתה מול המחשב</p>
+    <ul class="rules-note">
+      <li>המטרה: לאסוף כמה שיותר קלפים בסך הכל, כמה שיותר יהלומים (דינרי), כמה שיותר שביעיות ושישיות, ובמיוחד את ה-7 יהלומים.</li>
+      <li>לוכדים קלפים מהשולחן באותו ערך, או בצירוף קלפים שסכומו שווה לקלף ששיחקת.</li>
+      <li>אם לקלף ששיחקת יש לכידה אפשרית — חובה ללכוד איתו; אפשר לזרוק רק קלף שאין לו שום לכידה.</li>
+      <li>לכידה שמרוקנת את כל השולחן = שכובה.</li>
+      <li>בסוף כל יד סופרים: הכי הרבה קלפים, הכי הרבה יהלומים, 7 יהלומים, שביעיות/שישיות ושכובות.</li>
+    </ul>
+    <button class="primary-btn" id="start-btn">התחל משחק</button>
+  </div>
+
+  <!-- ===== ROUNDS SCREEN ===== -->
+  <div id="rounds-screen" class="screen">
+    <h2 class="rounds-title">כמה ידיים רוצים לשחק?</h2>
+    <div class="rounds-picker" id="rounds-picker">
+      <button class="round-btn" data-rounds="1">מהיר · יד אחת</button>
+      <button class="round-btn" data-rounds="3">קצר · 3 ידיים</button>
+      <button class="round-btn selected" data-rounds="5">רגיל · 5 ידיים</button>
+      <button class="round-btn" data-rounds="7">ארוך · 7 ידיים</button>
+      <button class="round-btn" data-rounds="10">מרתון · 10 ידיים</button>
+    </div>
+    <button class="primary-btn" id="start-game-btn">התחל משחק</button>
+  </div>
+
+  <!-- ===== GAME SCREEN ===== -->
+  <div id="game-screen" class="screen">
+    <div class="topbar">
+      <div class="score-box ai">
+        <span class="label">מחשב</span>
+        <span class="score" id="ai-score">0</span>
+      </div>
+      <div class="hand-indicator">
+        <span id="hand-indicator-text">יד 1 מתוך 5</span>
+        <span id="turn-indicator"></span>
+      </div>
+      <div class="score-box player">
+        <span class="label">אתה</span>
+        <span class="score" id="player-score">0</span>
+      </div>
+    </div>
+
+    <div class="last-cards-banner hidden" id="last-cards-banner">קלפים אחרונים ליד זו</div>
+
+    <div class="ai-area">
+      <div class="pile ai-pile" id="ai-pile">0</div>
+      <div class="ai-hand" id="ai-hand"></div>
+    </div>
+
+    <div class="mid-area">
+      <div class="deck-pile" id="deck-pile">40</div>
+      <div class="table" id="table-cards"></div>
+      <div class="scopa-banner" id="scopa-banner">שכובה!</div>
+    </div>
+
+    <div class="player-area">
+      <div class="player-hand" id="player-hand"></div>
+      <div class="pile player-pile" id="player-pile">0</div>
+    </div>
+
+    <div class="message-bar" id="message-bar"></div>
+    <div class="action-buttons hidden" id="action-buttons">
+      <button class="secondary-btn" id="discard-instead-btn">זרוק</button>
+    </div>
+  </div>
+
+  <!-- ===== HAND END OVERLAY (screen 1: category breakdown) ===== -->
+  <div class="overlay hidden" id="hand-end-overlay">
+    <div class="overlay-card">
+      <h2 id="hand-end-title">סוף יד</h2>
+      <div id="hand-end-breakdown"></div>
+      <button class="primary-btn" id="continue-btn">הבא</button>
+    </div>
+  </div>
+
+  <!-- ===== SCOREBOARD OVERLAY (screen 2: running history / final result) ===== -->
+  <div class="overlay hidden" id="scoreboard-overlay">
+    <div class="overlay-card">
+      <h2>טבלת תוצאות</h2>
+      <div class="verdict hidden" id="scoreboard-verdict"></div>
+      <div id="scoreboard-history"></div>
+      <button class="primary-btn" id="scoreboard-continue-btn">היד הבאה</button>
+    </div>
+  </div>
+
+  <!-- ===== CONFIRM HOME OVERLAY ===== -->
+  <div class="overlay hidden" id="confirm-home-overlay">
+    <div class="overlay-card">
+      <h2>לצאת מהמשחק?</h2>
+      <p class="confirm-note">ההתקדמות במשחק הנוכחי תאבד.</p>
+      <div class="action-buttons" style="justify-content:center;">
+        <button class="primary-btn small" id="confirm-home-yes">כן, צא</button>
+        <button class="secondary-btn" id="confirm-home-no">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ===================== CONSTANTS ===================== */
+  const SUITS = ['S','H','D','C'];
+  const SUIT_SYMBOL = { S:'♠', H:'♥', D:'♦', C:'♣' };
+  const RED_SUITS = new Set(['H','D']);
+  const RANKS = [1,2,3,4,5,6,7,8,9,10];
+
+  function rankLabel(r){ return r === 1 ? 'A' : String(r); }
+
+  /* ===================== AUDIO ===================== */
+  let actx = null;
+  function ensureAudio(){
+    if(!actx){
+      try{ actx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ actx = null; }
+    }
+    if(actx && actx.state === 'suspended') actx.resume();
+  }
+
+  function tone(freq, dur, type, vol, delay){
+    if(!actx) return;
+    delay = delay || 0;
+    const t0 = actx.currentTime + delay;
+    const osc = actx.createOscillator();
+    const gain = actx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol || 0.2, t0 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain).connect(actx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.05);
+  }
+
+  function noiseBurst(dur, freq, vol, delay){
+    if(!actx) return;
+    delay = delay || 0;
+    const t0 = actx.currentTime + delay;
+    const bufferSize = Math.max(1, Math.floor(actx.sampleRate * dur));
+    const buffer = actx.createBuffer(1, bufferSize, actx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for(let i=0;i<bufferSize;i++){ data[i] = Math.random()*2-1; }
+    const src = actx.createBufferSource();
+    src.buffer = buffer;
+    const filt = actx.createBiquadFilter();
+    filt.type = 'bandpass';
+    filt.frequency.value = freq || 2500;
+    filt.Q.value = 0.9;
+    const gain = actx.createGain();
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol || 0.3, t0 + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(filt).connect(gain).connect(actx.destination);
+    src.start(t0);
+    src.stop(t0 + dur + 0.02);
+  }
+
+  const sfx = {
+    place(){ noiseBurst(0.07, 1800, 0.18); },
+    capture(){ tone(520, 0.12, 'triangle', 0.22); tone(780, 0.14, 'triangle', 0.2, 0.08); },
+    scopa(){ [660, 880, 1100, 1320].forEach((f,i)=> tone(f, 0.2, 'square', 0.18, i*0.1)); },
+    shuffle(){
+      for(let i=0;i<9;i++) noiseBurst(0.09, 1200 + Math.random()*1200, 0.22, i*0.085);
+    },
+    deal(i){ noiseBurst(0.05, 2200, 0.14, (i||0)*0.07); },
+    win(){ [440,554,659,880].forEach((f,i)=> tone(f,0.22,'sawtooth',0.16,i*0.12)); },
+    lose(){ [440,370,311].forEach((f,i)=> tone(f,0.28,'sine',0.18,i*0.16)); },
+    invalid(){ tone(170, 0.09, 'square', 0.15); tone(120, 0.12, 'square', 0.14, 0.06); }
+  };
+
+  /* ===================== GAME STATE ===================== */
+  let G = null;
+
+  function buildDeck(){
+    const d = [];
+    SUITS.forEach(s=> RANKS.forEach(r=> d.push({ suit:s, rank:r, id: s+r })));
+    return d;
+  }
+
+  function shuffle(arr){
+    for(let i=arr.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]] = [arr[j],arr[i]];
+    }
+    return arr;
+  }
+
+  function newMatch(rounds){
+    G = {
+      handsTotal: rounds,
+      handIndex: 0,
+      scores: { player:0, ai:0 },
+      roundHistory: [],
+      startingPlayer: Math.random() < 0.5 ? 'player' : 'ai',
+      deck: [], table: [], playerHand: [], aiHand: [],
+      playerCaptured: [], aiCaptured: [],
+      scopeCount: { player:0, ai:0 },
+      lastCapturer: null,
+      turn: 'player',
+      busy: false,
+      pendingCard: null,
+      pendingOptions: null,
+      selected: [],
+      lastCardsBannerActive: false
+    };
+    startHand();
+  }
+
+  function startHand(){
+    G.handIndex++;
+    G.deck = shuffle(buildDeck());
+    G.table = [];
+    G.playerHand = [];
+    G.aiHand = [];
+    G.playerCaptured = [];
+    G.aiCaptured = [];
+    G.scopeCount = { player:0, ai:0 };
+    G.lastCapturer = null;
+    G.turn = G.startingPlayer;
+    G.busy = true;
+    G.pendingCard = null;
+    G.pendingOptions = null;
+    G.selected = [];
+    G.lastCardsBannerActive = false;
+
+    renderAll();
+    setMessage('מערבבים...');
+    sfx.shuffle();
+
+    setTimeout(()=>{
+      if(!G) return;
+      for(let i=0;i<3;i++){ G.playerHand.push(G.deck.pop()); }
+      for(let i=0;i<3;i++){ G.aiHand.push(G.deck.pop()); }
+      for(let i=0;i<4;i++){ G.table.push(G.deck.pop()); }
+      renderAll(true);
+      setMessage(G.turn === 'player' ? 'תורך! בחר/י קלף' : 'תור היריב...');
+      G.busy = (G.turn === 'ai');
+      if(G.turn === 'ai') setTimeout(aiTakeTurn, 900);
+    }, 950);
+  }
+
+  /* ===================== CAPTURE LOGIC ===================== */
+  function sumOptions(table, target){
+    const n = table.length;
+    const results = [];
+    for(let mask=1; mask < (1<<n); mask++){
+      let sum = 0; const subset = [];
+      for(let i=0;i<n;i++){
+        if(mask & (1<<i)){ sum += table[i].rank; subset.push(table[i]); }
+      }
+      if(sum === target) results.push(subset);
+    }
+    return results;
+  }
+
+  function getCaptureOptions(table, rank){
+    const direct = table.filter(c => c.rank === rank);
+    if(direct.length) return direct.map(c => [c]);
+    return sumOptions(table, rank);
+  }
+
+  function cardsEqual(a, b){
+    if(a.length !== b.length) return false;
+    const idsA = a.map(c=>c.id).sort();
+    const idsB = b.map(c=>c.id).sort();
+    return idsA.every((v,i)=> v === idsB[i]);
+  }
+
+  /* ===================== AI ===================== */
+  // how many cards of this rank are still unaccounted for (could be in the deck or the opponent's hand) —
+  // the AI "remembers" everything it has actually seen: the table, both captured piles, and its own hand
+  function unseenCountOfRank(rank){
+    let seen = 0;
+    const countIn = arr => { for(const c of arr) if(c.rank === rank) seen++; };
+    countIn(G.table);
+    countIn(G.playerCaptured);
+    countIn(G.aiCaptured);
+    countIn(G.aiHand);
+    return Math.max(0, 4 - seen);
+  }
+
+  function aiTakeTurn(){
+    if(!G || G.turn !== 'ai') return;
+    setMessage('תור היריב...');
+    G.busy = true;
+
+    const moves = [];
+    G.aiHand.forEach(card=>{
+      const options = getCaptureOptions(G.table, card.rank);
+      options.forEach(opt => moves.push({ card, option: opt }));
+    });
+
+    let chosen;
+    if(moves.length){
+      let best = null, bestScore = -Infinity;
+      moves.forEach(m=>{
+        const opt = m.option;
+        let score = opt.length * 5;
+        if(opt.length === G.table.length) score += 50; // scopa
+        const denari = opt.filter(c=>c.suit==='D').length;
+        score += denari * 10;
+        if(opt.some(c=>c.suit==='D' && c.rank===7)) score += 45;
+        score += opt.filter(c=>c.rank===7).length * 14;
+        score += opt.filter(c=>c.rank===6).length * 7;
+        // slightly prefer using a lower-ranked hand card when it achieves the same capture value,
+        // so higher cards are kept in hand for later
+        score -= m.card.rank * 0.4;
+        if(score > bestScore){ bestScore = score; best = m; }
+      });
+      chosen = best;
+    } else {
+      // no capture available: throw the least valuable, least risky card, keep 7s/6s/dinari for later.
+      // danger is weighted by how many cards of the risky rank are still unseen (card-counted odds),
+      // not just a flat guess — a rank that's all been played or captured is no longer a threat at all.
+      const tableSum = G.table.reduce((s,t)=> s + t.rank, 0);
+      let best = null, bestScore = -Infinity;
+      G.aiHand.forEach(card=>{
+        let danger = 0;
+        const directRisk = G.table.some(t=>t.rank===card.rank);
+        if(directRisk){
+          danger += unseenCountOfRank(card.rank) * 25; // up to 100 if all 4 are still unseen
+        } else {
+          G.table.forEach(t=>{
+            const sum = t.rank + card.rank;
+            if(sum <= 10) danger += unseenCountOfRank(sum) * 1.25;
+          });
+          for(let i=0;i<G.table.length;i++){
+            for(let j=i+1;j<G.table.length;j++){
+              const sum = G.table[i].rank + G.table[j].rank + card.rank;
+              if(sum <= 10) danger += unseenCountOfRank(sum) * 0.75;
+            }
+          }
+        }
+        // avoid handing over a whole-table scopa when a safer card is available — but only
+        // for real if a matching card could actually still be out there
+        if(tableSum + card.rank <= 10) danger += unseenCountOfRank(tableSum + card.rank) * 10;
+        let precious = card.rank * 2;
+        if(card.rank === 7) precious += 80;
+        if(card.rank === 6) precious += 40;
+        if(card.suit === 'D') precious += 25;
+        const score = -danger - precious;
+        if(score > bestScore){ bestScore = score; best = { card, option: null }; }
+      });
+      chosen = best;
+    }
+
+    setTimeout(()=>{
+      if(!G || G.turn !== 'ai') return;
+      executeMove('ai', chosen.card, chosen.option);
+    }, 1300 + Math.random()*900);
+  }
+
+  /* ===================== FX (card flight animations) ===================== */
+  const FX_TRAVEL_DEFAULT = 450;
+
+  function spawnFlyingCard(card, fromRect, toRect, opts){
+    opts = opts || {};
+    const travel = opts.travelMs || FX_TRAVEL_DEFAULT;
+    const el = makeCardEl(card, { faceDown:false });
+    el.classList.add('fx-card');
+    Object.assign(el.style, {
+      position:'fixed',
+      left: fromRect.left+'px',
+      top: fromRect.top+'px',
+      width: fromRect.width+'px',
+      height: fromRect.height+'px',
+      margin:'0',
+      zIndex:'45',
+      transition:'none'
+    });
+    document.getElementById('fx-layer').appendChild(el);
+    void el.offsetWidth;
+    const hold = opts.holdMs || 0;
+    const destW = opts.shrink ? fromRect.width*0.4 : fromRect.width;
+    const destH = opts.shrink ? fromRect.height*0.4 : fromRect.height;
+    setTimeout(()=>{
+      el.style.transition = `left ${travel}ms ease, top ${travel}ms ease, width ${travel}ms ease, height ${travel}ms ease, opacity ${travel}ms ease`;
+      el.style.left = (toRect.left + toRect.width/2 - destW/2) + 'px';
+      el.style.top = (toRect.top + toRect.height/2 - destH/2) + 'px';
+      el.style.width = destW+'px';
+      el.style.height = destH+'px';
+      if(opts.shrink) el.style.opacity = '0.15';
+    }, hold);
+    setTimeout(()=> el.remove(), hold + travel + 60);
+  }
+
+  function bumpPile(pileEl){
+    if(!pileEl) return;
+    pileEl.classList.remove('bump');
+    void pileEl.offsetWidth;
+    pileEl.classList.add('bump');
+  }
+
+  function showScopaBanner(){
+    const el = document.getElementById('scopa-banner');
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+  }
+
+  /* ===================== MOVE EXECUTION ===================== */
+  function executeMove(who, card, option){
+    const handArr = who === 'player' ? G.playerHand : G.aiHand;
+    const idx = handArr.findIndex(c => c.id === card.id);
+    if(idx === -1) return;
+
+    // capture DOM state before mutating G, so we can fly from the real positions
+    const handContainer = document.getElementById(who === 'player' ? 'player-hand' : 'ai-hand');
+    const srcEl = handContainer.querySelector(`[data-id="${card.id}"]`);
+    const srcRect = srcEl ? srcEl.getBoundingClientRect() : null;
+    const tableContainer = document.getElementById('table-cards');
+    const capturedEls = (option || []).map(oc => ({
+      card: oc,
+      rect: (tableContainer.querySelector(`[data-id="${oc.id}"]`) || {}).getBoundingClientRect
+        ? tableContainer.querySelector(`[data-id="${oc.id}"]`).getBoundingClientRect()
+        : null
+    }));
+    const pileEl = document.getElementById(who === 'player' ? 'player-pile' : 'ai-pile');
+    const pileRect = pileEl.getBoundingClientRect();
+    const tableRect = tableContainer.getBoundingClientRect();
+
+    if(srcEl) srcEl.style.visibility = 'hidden';
+    capturedEls.forEach(ce=>{
+      const el = tableContainer.querySelector(`[data-id="${ce.card.id}"]`);
+      if(el) el.style.visibility = 'hidden';
+    });
+
+    handArr.splice(idx,1);
+
+    const isFinalPlayOfHand = (G.playerHand.length === 0 && G.aiHand.length === 0 && G.deck.length === 0);
+    let isScopa = false;
+
+    if(option && option.length){
+      option.forEach(oc=>{
+        const ti = G.table.findIndex(t=>t.id===oc.id);
+        if(ti!==-1) G.table.splice(ti,1);
+      });
+      const capturedArr = who === 'player' ? G.playerCaptured : G.aiCaptured;
+      capturedArr.push(card, ...option);
+      G.lastCapturer = who;
+      sfx.capture();
+      isScopa = G.table.length === 0 && !isFinalPlayOfHand;
+      if(isScopa){
+        G.scopeCount[who]++;
+        setMessage(who==='player' ? 'שכובה! 🎉' : 'שכובה ליריב!');
+      } else {
+        setMessage(who==='player' ? 'לכידה!' : 'היריב לכד קלפים');
+      }
+    } else {
+      G.table.push(card);
+      sfx.place();
+      setMessage(who==='player' ? 'זרקת קלף על השולחן' : 'היריב זרק קלף על השולחן');
+    }
+
+    G.pendingCard = null;
+    G.pendingOptions = null;
+    G.selected = [];
+
+    const holdMs = who === 'ai' ? 650 : 120;
+    const travelMs = who === 'ai' ? 700 : 450;
+    let fxDelay = 0;
+    if(srcRect){
+      if(option && option.length){
+        spawnFlyingCard(card, srcRect, pileRect, { holdMs, travelMs, shrink:true });
+        capturedEls.forEach(ce=>{ if(ce.rect) spawnFlyingCard(ce.card, ce.rect, pileRect, { holdMs, travelMs, shrink:true }); });
+      } else {
+        spawnFlyingCard(card, srcRect, tableRect, { holdMs, travelMs, shrink:false });
+      }
+      fxDelay = holdMs + travelMs + 40;
+    }
+
+    setTimeout(()=>{
+      if(!G) return;
+      renderAll();
+      if(isScopa){
+        setTimeout(()=> sfx.scopa(), 100);
+        showScopaBanner();
+      }
+      if(option && option.length) bumpPile(pileEl);
+
+      setTimeout(()=>{
+        if(!G) return;
+        if(G.playerHand.length===0 && G.aiHand.length===0){
+          if(G.deck.length>0){
+            setMessage('מחלקים עוד קלפים...');
+            for(let i=0;i<3 && G.deck.length;i++) G.playerHand.push(G.deck.pop());
+            for(let i=0;i<3 && G.deck.length;i++) G.aiHand.push(G.deck.pop());
+            if(G.deck.length===0) G.lastCardsBannerActive = true;
+            renderAll(true);
+            continueTurn(who);
+          } else {
+            finalizeHand();
+          }
+        } else {
+          continueTurn(who);
+        }
+      }, 450);
+    }, fxDelay);
+  }
+
+  function continueTurn(lastWho){
+    G.turn = lastWho === 'player' ? 'ai' : 'player';
+    G.busy = (G.turn === 'ai');
+    if(G.turn === 'ai'){
+      setMessage('תור היריב...');
+      renderAll();
+      setTimeout(aiTakeTurn, 900);
+    } else {
+      setMessage('תורך! בחר/י קלף');
+      renderAll();
+    }
+  }
+
+  /* ===================== PLAYER INTERACTION ===================== */
+  function onPlayerCardClick(card){
+    if(G.busy || G.turn !== 'player') return;
+    const options = getCaptureOptions(G.table, card.rank);
+    G.pendingCard = card;
+    G.pendingOptions = options;
+    G.selected = [];
+    setMessage('');
+    renderAll();
+  }
+
+  function onTableCardClick(card, el){
+    if(!G.pendingCard) return;
+    const candidateIds = new Set();
+    (G.pendingOptions || []).forEach(opt => opt.forEach(c => candidateIds.add(c.id)));
+    if(!candidateIds.has(card.id)){
+      sfx.invalid();
+      if(el){
+        el.classList.remove('shake');
+        void el.offsetWidth;
+        el.classList.add('shake');
+      }
+      return;
+    }
+
+    const i = G.selected.findIndex(c=>c.id===card.id);
+    if(i===-1) G.selected.push(card); else G.selected.splice(i,1);
+
+    const match = (G.pendingOptions || []).find(opt => cardsEqual(opt, G.selected));
+    if(match){
+      const handCard = G.pendingCard;
+      G.pendingCard = null;
+      G.pendingOptions = null;
+      G.selected = [];
+      executeMove('player', handCard, match);
+      return;
+    }
+
+    renderAll();
+  }
+
+  function onDiscardInstead(){
+    if(!G.pendingCard) return;
+    if((G.pendingOptions || []).length > 0) return; // a card that can capture must capture
+    const card = G.pendingCard;
+    G.pendingCard = null;
+    G.pendingOptions = null;
+    G.selected = [];
+    executeMove('player', card, null);
+  }
+
+  /* ===================== HAND / MATCH END ===================== */
+  function finalizeHand(){
+    G.busy = true;
+    if(G.table.length && G.lastCapturer){
+      const who = G.lastCapturer;
+      const tableContainer = document.getElementById('table-cards');
+      const pileEl = document.getElementById(who === 'player' ? 'player-pile' : 'ai-pile');
+      const pileRect = pileEl.getBoundingClientRect();
+      const leftover = G.table.map(c => ({
+        card: c,
+        el: tableContainer.querySelector(`[data-id="${c.id}"]`)
+      }));
+
+      leftover.forEach(le=>{
+        if(le.el){
+          const r = le.el.getBoundingClientRect();
+          le.el.style.visibility = 'hidden';
+          spawnFlyingCard(le.card, r, pileRect, { holdMs: 150, travelMs: 500, shrink:true });
+        }
+      });
+      sfx.capture();
+      setMessage(who==='player' ? 'אתה לקחת/ה אחרון/ה — כל הקלפים שנשארו עוברים אליך' : 'היריב לקח אחרון — כל הקלפים שנשארו עוברים אליו');
+
+      const arr = who === 'player' ? G.playerCaptured : G.aiCaptured;
+      arr.push(...G.table);
+      G.table = [];
+
+      setTimeout(()=>{
+        if(!G) return;
+        renderAll();
+        bumpPile(pileEl);
+        setTimeout(()=>{ if(G) finishHandScoring(); }, 350);
+      }, 150 + 500 + 60);
+    } else {
+      renderAll();
+      finishHandScoring();
+    }
+  }
+
+  function finishHandScoring(){
+    const pCards = G.playerCaptured, aCards = G.aiCaptured;
+    const result = { player:{}, ai:{} };
+    let pPts = 0, aPts = 0;
+
+    result.player.cards = pCards.length; result.ai.cards = aCards.length;
+    if(pCards.length > aCards.length){ pPts++; result.cardsWinner='player'; }
+    else if(aCards.length > pCards.length){ aPts++; result.cardsWinner='ai'; }
+    else result.cardsWinner = null;
+
+    const pD = pCards.filter(c=>c.suit==='D').length;
+    const aD = aCards.filter(c=>c.suit==='D').length;
+    result.player.denari = pD; result.ai.denari = aD;
+    if(pD > aD){ pPts++; result.denariWinner='player'; }
+    else if(aD > pD){ aPts++; result.denariWinner='ai'; }
+    else result.denariWinner = null;
+
+    const pSette = pCards.some(c=>c.suit==='D' && c.rank===7);
+    const aSette = aCards.some(c=>c.suit==='D' && c.rank===7);
+    if(pSette){ pPts++; result.setteWinner='player'; }
+    else if(aSette){ aPts++; result.setteWinner='ai'; }
+    else result.setteWinner = null;
+
+    const pSevens = pCards.filter(c=>c.rank===7).length;
+    const pSixes = pCards.filter(c=>c.rank===6).length;
+    const aSevens = aCards.filter(c=>c.rank===7).length;
+    const aSixes = aCards.filter(c=>c.rank===6).length;
+    result.player.sevens = pSevens; result.player.sixes = pSixes;
+    result.ai.sevens = aSevens; result.ai.sixes = aSixes;
+    const pQualifies = pSevens >= 3 || (pSevens >= 2 && pSixes >= 2);
+    const aQualifies = aSevens >= 3 || (aSevens >= 2 && aSixes >= 2);
+    if(pQualifies && !aQualifies){ pPts++; result.sevensWinner='player'; }
+    else if(aQualifies && !pQualifies){ aPts++; result.sevensWinner='ai'; }
+    else result.sevensWinner = null;
+
+    result.player.scope = G.scopeCount.player;
+    result.ai.scope = G.scopeCount.ai;
+    pPts += G.scopeCount.player;
+    aPts += G.scopeCount.ai;
+
+    G.scores.player += pPts;
+    G.scores.ai += aPts;
+    G.roundHistory.push({ hand: G.handIndex, playerPts: pPts, aiPts: aPts });
+
+    showHandEnd(result, pPts, aPts);
+  }
+
+  function buildTable(headers, rows, opts){
+    opts = opts || {};
+    const wrap = document.createElement('div');
+    wrap.className = 'data-table';
+    const headerRow = document.createElement('div');
+    headerRow.className = 'data-row header-row';
+    headers.forEach(h=>{ const c = document.createElement('span'); c.textContent = h; headerRow.appendChild(c); });
+    wrap.appendChild(headerRow);
+    rows.forEach(r=>{
+      const row = document.createElement('div');
+      row.className = 'data-row' + (r.total ? ' total-row' : '');
+      r.cells.forEach(v=>{ const c = document.createElement('span'); c.textContent = v; row.appendChild(c); });
+      wrap.appendChild(row);
+    });
+    return wrap;
+  }
+
+  function showHandEnd(result, pPts, aPts){
+    document.getElementById('hand-end-title').textContent = `סיכום יד ${G.handIndex} מתוך ${G.handsTotal}`;
+    const el = document.getElementById('hand-end-breakdown');
+    el.innerHTML = '';
+
+    const rows = [
+      { cells: [result.cardsWinner==='player'?'+1':'0', result.cardsWinner==='ai'?'+1':'0', 'קלפים'] },
+      { cells: [result.denariWinner==='player'?'+1':'0', result.denariWinner==='ai'?'+1':'0', 'דינרי'] },
+      { cells: [result.setteWinner==='player'?'+1':'0', result.setteWinner==='ai'?'+1':'0', '7 דינר'] },
+      { cells: [result.sevensWinner==='player'?'+1':'0', result.sevensWinner==='ai'?'+1':'0', 'שביעיות/שישיות'] },
+      { cells: [String(result.player.scope||0), String(result.ai.scope||0), 'שכובות'] },
+      { total:true, cells: [`+${pPts}`, `+${aPts}`, 'סה"כ ליד זו'] }
+    ];
+
+    el.appendChild(buildTable(['אתה', 'יריב', 'קטגוריה'], rows));
+    document.getElementById('hand-end-overlay').classList.remove('hidden');
+  }
+
+  function onHandEndContinue(){
+    document.getElementById('hand-end-overlay').classList.add('hidden');
+    showScoreboardScreen();
+  }
+
+  function showScoreboardScreen(){
+    const isFinal = G.handIndex >= G.handsTotal;
+    const wrap = document.getElementById('scoreboard-history');
+    wrap.innerHTML = '';
+
+    const rows = [];
+    for(let i = 1; i <= G.handsTotal; i++){
+      const r = G.roundHistory.find(h => h.hand === i);
+      rows.push({ cells: r ? [String(r.playerPts), String(r.aiPts), `יד ${i}`] : ['—', '—', `יד ${i}`] });
+    }
+    rows.push({ total:true, cells: [String(G.scores.player), String(G.scores.ai), 'סה"כ'] });
+    wrap.appendChild(buildTable(['אתה', 'יריב', 'יד'], rows));
+
+    const verdictEl = document.getElementById('scoreboard-verdict');
+    if(isFinal){
+      const p = G.scores.player, a = G.scores.ai;
+      if(p > a){ verdictEl.textContent = 'ניצחת!!! 🏆'; verdictEl.className = 'verdict win'; sfx.win(); }
+      else if(a > p){ verdictEl.textContent = 'הפסדת... נסה שוב'; verdictEl.className = 'verdict lose'; sfx.lose(); }
+      else { verdictEl.textContent = 'תיקו!'; verdictEl.className = 'verdict'; }
+      verdictEl.classList.remove('hidden');
+    } else {
+      verdictEl.classList.add('hidden');
+    }
+
+    document.getElementById('scoreboard-continue-btn').textContent = isFinal ? 'לדף הבית' : 'היד הבאה';
+    document.getElementById('scoreboard-overlay').classList.remove('hidden');
+  }
+
+  function onScoreboardContinue(){
+    document.getElementById('scoreboard-overlay').classList.add('hidden');
+    if(G.handIndex >= G.handsTotal){
+      G = null;
+      goHome();
+    } else {
+      G.startingPlayer = G.startingPlayer === 'player' ? 'ai' : 'player';
+      startHand();
+    }
+  }
+
+  function goHome(){
+    document.getElementById('game-screen').classList.remove('active');
+    document.getElementById('hand-end-overlay').classList.add('hidden');
+    document.getElementById('scoreboard-overlay').classList.add('hidden');
+    document.getElementById('confirm-home-overlay').classList.add('hidden');
+    document.getElementById('home-screen').classList.add('active');
+    document.getElementById('home-fab').classList.add('hidden');
+    G = null;
+  }
+
+  function onHomeFabClick(){
+    if(G){
+      document.getElementById('confirm-home-overlay').classList.remove('hidden');
+    } else {
+      goHome();
+    }
+  }
+
+  /* ===================== RENDER ===================== */
+  function setMessage(msg){ document.getElementById('message-bar').textContent = msg; }
+
+  function makeCardEl(card, opts){
+    opts = opts || {};
+    const el = document.createElement('div');
+    el.className = 'card ' + (RED_SUITS.has(card.suit) ? 'red' : 'black') + (opts.faceDown ? ' face-down' : '');
+    el.dataset.id = card.id;
+    if(!opts.faceDown){
+      const label = rankLabel(card.rank) + SUIT_SYMBOL[card.suit];
+      el.innerHTML =
+        `<span class="pip top">${label}</span>` +
+        `<span class="pip center">${SUIT_SYMBOL[card.suit]}</span>` +
+        `<span class="pip bottom">${label}</span>`;
+    }
+    return el;
+  }
+
+  function renderAll(dealt){
+    if(!G) return;
+
+    document.getElementById('ai-score').textContent = G.scores.ai;
+    document.getElementById('player-score').textContent = G.scores.player;
+    document.getElementById('hand-indicator-text').textContent = `יד ${G.handIndex} מתוך ${G.handsTotal}`;
+    document.getElementById('turn-indicator').textContent = G.busy && G.turn==='ai' ? 'היריב חושב...' : '';
+    document.getElementById('last-cards-banner').classList.toggle('hidden', !G.lastCardsBannerActive);
+
+    document.getElementById('deck-pile').textContent = G.deck.length;
+    document.getElementById('ai-pile').textContent = G.aiCaptured.length;
+    document.getElementById('player-pile').textContent = G.playerCaptured.length;
+
+    const aiHandEl = document.getElementById('ai-hand');
+    aiHandEl.innerHTML = '';
+    G.aiHand.forEach(c => aiHandEl.appendChild(makeCardEl(c, { faceDown:true })));
+
+    const tableEl = document.getElementById('table-cards');
+    tableEl.innerHTML = '';
+    const selectedIds = new Set(G.selected.map(c=>c.id));
+    G.table.forEach(c=>{
+      const el = makeCardEl(c);
+      if(G.pendingCard){
+        if(selectedIds.has(c.id)) el.classList.add('selected');
+        el.addEventListener('click', ()=> onTableCardClick(c, el));
+      }
+      tableEl.appendChild(el);
+    });
+
+    const playerHandEl = document.getElementById('player-hand');
+    playerHandEl.innerHTML = '';
+    const notYourTurn = (G.turn !== 'player' || G.busy);
+    G.playerHand.forEach(c=>{
+      const el = makeCardEl(c);
+      if(notYourTurn) el.classList.add('disabled');
+      if(G.pendingCard && G.pendingCard.id === c.id) el.classList.add('selected');
+      el.addEventListener('click', ()=>{
+        if(G.turn !== 'player' || G.busy) return;
+        if(G.pendingCard && G.pendingCard.id === c.id){
+          G.pendingCard = null; G.pendingOptions = null; G.selected = [];
+          renderAll();
+          return;
+        }
+        G.pendingCard = null; G.pendingOptions = null; G.selected = [];
+        onPlayerCardClick(c);
+      });
+      playerHandEl.appendChild(el);
+    });
+
+    const actionButtons = document.getElementById('action-buttons');
+    const discardBtn = document.getElementById('discard-instead-btn');
+    if(G.pendingCard){
+      const hasCapture = (G.pendingOptions || []).length > 0;
+      // a card that can capture must be used to capture — no throwing it away instead;
+      // captures execute immediately once the right table cards are picked (see onTableCardClick)
+      actionButtons.classList.toggle('hidden', hasCapture);
+      discardBtn.classList.toggle('hidden', hasCapture);
+    } else {
+      actionButtons.classList.add('hidden');
+    }
+
+    if(dealt){
+      [...aiHandEl.children, ...tableEl.children, ...playerHandEl.children].forEach((el, i)=>{
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(18px) scale(0.85)';
+        setTimeout(()=>{
+          el.style.transition = 'transform 0.35s ease, opacity 0.3s ease';
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0) scale(1)';
+          sfx.deal(i);
+        }, i * 55);
+      });
+    }
+  }
+
+  /* ===================== WIRING ===================== */
+  let selectedRounds = 5;
+  document.getElementById('rounds-picker').addEventListener('click', (e)=>{
+    const btn = e.target.closest('.round-btn');
+    if(!btn) return;
+    document.querySelectorAll('.round-btn').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedRounds = parseInt(btn.dataset.rounds, 10);
+  });
+
+  document.getElementById('start-btn').addEventListener('click', ()=>{
+    ensureAudio();
+    document.getElementById('home-screen').classList.remove('active');
+    document.getElementById('rounds-screen').classList.add('active');
+  });
+
+  document.getElementById('start-game-btn').addEventListener('click', ()=>{
+    ensureAudio();
+    document.getElementById('rounds-screen').classList.remove('active');
+    document.getElementById('game-screen').classList.add('active');
+    document.getElementById('home-fab').classList.remove('hidden');
+    newMatch(selectedRounds);
+  });
+
+  document.getElementById('discard-instead-btn').addEventListener('click', onDiscardInstead);
+  document.getElementById('continue-btn').addEventListener('click', onHandEndContinue);
+  document.getElementById('scoreboard-continue-btn').addEventListener('click', onScoreboardContinue);
+  document.getElementById('home-fab').addEventListener('click', onHomeFabClick);
+  document.getElementById('confirm-home-yes').addEventListener('click', goHome);
+  document.getElementById('confirm-home-no').addEventListener('click', ()=>{
+    document.getElementById('confirm-home-overlay').classList.add('hidden');
+  });
+
+})();
+</script>
+</body>
+</html>
